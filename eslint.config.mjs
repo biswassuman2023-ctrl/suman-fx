@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored Originkit components: kept byte-for-byte as the MCP returns
+    // them, never rewritten to satisfy this project's own lint rules.
+    "src/components/originkit/**",
   ]),
 ]);
 

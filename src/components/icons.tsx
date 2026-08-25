@@ -102,6 +102,49 @@ export function SumanMark({ className }: IconProps) {
   );
 }
 
+/*
+  Speaker glyph — one shared body (filled, matching the brand icons' solid
+  silhouette style), with the sound-wave accessory swapped for an X when
+  muted. Same "slot" for either accessory so toggling never shifts the
+  icon's visual centre of mass.
+*/
+export function SpeakerIcon({
+  className,
+  muted,
+}: IconProps & { muted?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={className}>
+      <path d="M4 9h5l7-6v18l-7-6h-5z" fill="currentColor" />
+      {muted ? (
+        <path
+          d="M19 9l4 6M23 9l-4 6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      ) : (
+        <>
+          <path
+            d="M19 8.5a5 5 0 0 1 0 7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+          <path
+            d="M21 6a8.5 8.5 0 0 1 0 12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+    </svg>
+  );
+}
+
 /* Transport glyph. */
 export function PlayIcon({ className }: IconProps) {
   return (

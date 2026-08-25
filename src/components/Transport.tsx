@@ -17,14 +17,17 @@ export default function Transport() {
   const hasTrack = Boolean(media.track.title);
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-20" data-anim="transport">
+    // Controls tier (z-30), matching the header's mute button — the same
+    // deliberate tier for every real interactive control, not just
+    // whatever DOM order happens to fall out of.
+    <div className="absolute inset-x-0 bottom-0 z-30" data-anim="transport">
       <div className="frame-x flex items-end justify-between pb-3">
         <div className="flex items-center gap-3">
           <button
             type="button"
             disabled={!hasTrack}
             aria-label={hasTrack ? "Play track" : "No audio loaded yet"}
-            className="group flex h-8 w-8 items-center justify-center rounded-full border border-hair text-dim transition-colors duration-200 hover:enabled:border-accent/50 hover:enabled:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 disabled:cursor-not-allowed disabled:opacity-45"
+            className="group pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full border border-hair text-dim transition-colors duration-200 hover:enabled:border-accent/50 hover:enabled:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/60 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <PlayIcon className="h-2.5 w-2.5 translate-x-[1px]" />
           </button>

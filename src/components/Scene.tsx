@@ -1,19 +1,39 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import gsap from "gsap";
 import { media } from "@/data/profile";
 
-/*
-  The environment. When `media.backgroundVideo` is set this renders the real
-  footage; until then it renders a stand-in built to behave OPTICALLY like
-  graded night footage — moving light pools, luminance falloff, grain — so
-  foreground contrast and composition can be judged honestly now.
+type SceneProps = {
+  /** Forwarded so the ENTER gesture can call .play() directly. */
+  videoRef?: RefObject<HTMLVideoElement | null>;
+};
 
-  Layer order matters (MASTER.md): media -> grade -> light -> haze -> vignette -> grain.
+/*
+  The environment. Renders the real video when `media.backgroundVideo` is
+  set; falls back to a CSS stand-in otherwise so foreground contrast and
+  composition can still be judged without footage.
+
+  `background.mp4` is a muxed source — it already contains its own audio
+  track (confirmed by inspecting the file's box structure: a `soun`/`mp4a`
+  track alongside the `vide`/`avc1` one). There is deliberately no separate
+  `<audio>` element here anymore: two independent HTMLMediaElements never
+  share a clock, so a `<video loop>` + `<audio loop>` pair drifts a little
+  more on every loop. One element with its own embedded audio track has
+  exactly one internal decode clock — video and audio cannot drift from
+  each other because they're the same stream.
+
+  The video is deliberately NOT muted for this reason (its audio is now the
+  soundtrack). It carries no `autoPlay` — playback starts only via an
+  explicit .play() call from the ENTER gesture (EntryExperience), which is
+  the only way browsers reliably allow audio to begin at all.
+
+  Layer order matters (MASTER.md): media -> grade -> vignette -> grain.
 */
-export default function Scene() {
+export default function Scene({ videoRef }: SceneProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const { scale, overlayOpacity, vignetteStrength, brightness, contrast, saturation } =
+    media.treatment;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -50,13 +70,17 @@ export default function Scene() {
     <div ref={rootRef} className="absolute inset-0 overflow-hidden bg-ink">
       {media.backgroundVideo ? (
         <video
-          className="absolute inset-0 h-full w-full object-cover"
+          ref={videoRef}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          style={{
+            filter: `brightness(${brightness}) contrast(${contrast}) saturate(${saturation})`,
+            transform: `scale(${scale})`,
+          }}
           src={media.backgroundVideo}
           poster={media.poster ?? undefined}
-          autoPlay
-          muted
           loop
           playsInline
+          preload="auto"
           aria-hidden
         />
       ) : (
@@ -99,17 +123,17 @@ export default function Scene() {
 
       {/* Grade — unifies whatever is underneath toward the palette. */}
       <div
-        className="absolute inset-0 bg-ink/35 mix-blend-multiply"
+        className="pointer-events-none absolute inset-0 mix-blend-multiply"
+        style={{ backgroundColor: `rgba(5,7,10,${overlayOpacity})` }}
         aria-hidden
       />
 
       {/* Vignette — luminance falls off toward the frame edge. */}
       <div
-        className="absolute inset-0"
+        className="pointer-events-none absolute inset-0"
         aria-hidden
         style={{
-          background:
-            "radial-gradient(118% 88% at 50% 45%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.55) 78%, rgba(0,0,0,0.78) 100%)",
+          background: `radial-gradient(118% 88% at 50% 45%, rgba(0,0,0,0) 38%, rgba(0,0,0,${vignetteStrength}) 78%, rgba(0,0,0,${Math.min(vignetteStrength + 0.23, 1)}) 100%)`,
         }}
       />
 

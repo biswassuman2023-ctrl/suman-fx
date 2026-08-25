@@ -20,6 +20,12 @@
   --fg-muted: #a8aeb6;
   --fg-dim: #7c848e;
   --accent: #e0a458;
+  /*
+    One-off hover accent for Buy Me a Coffee ONLY — a warm, soft baby pink,
+    deliberately separate from --accent and its two-use budget (transport
+    fill, Stellar Echoes hover). Never used anywhere else, never resting.
+  */
+  --coffee-hover: #f4b8c4;
   --hair: rgba(255, 255, 255, 0.1);
   --hair-soft: rgba(255, 255, 255, 0.06);
 
@@ -39,6 +45,7 @@
   --color-muted: var(--fg-muted);
   --color-dim: var(--fg-dim);
   --color-accent: var(--accent);
+  --color-coffee-hover: var(--coffee-hover);
   --color-hair: var(--hair);
   --color-hair-soft: var(--hair-soft);
   --font-display: var(--font-bricolage);

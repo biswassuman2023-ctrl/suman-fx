@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import Image from "next/image";
 import gsap from "gsap";
-import Scene from "@/components/Scene";
 import Timecode from "@/components/Timecode";
 import Transport from "@/components/Transport";
+import MusicToggle from "@/components/MusicToggle";
 import { channels, destinations, profile } from "@/data/profile";
 import {
   CoffeeIcon,
@@ -31,7 +31,11 @@ const destinationIcon = {
   coffee: CoffeeIcon,
 } as const;
 
-export default function Experience() {
+type ExperienceProps = {
+  videoRef: RefObject<HTMLVideoElement | null>;
+};
+
+export default function Experience({ videoRef }: ExperienceProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [channelName, channelExt] = profile.channel.split(".");
 
@@ -138,12 +142,17 @@ export default function Experience() {
   return (
     <div
       ref={rootRef}
-      className="relative h-dvh w-full overflow-hidden bg-ink text-fg"
+      className="relative h-dvh w-full overflow-hidden text-fg"
     >
-      <Scene />
-
-      {/* ── Top rail: identity badge + running timecode ─────────────── */}
-      <header className="frame-x absolute inset-x-0 top-0 z-20 flex items-center justify-between pt-[clamp(18px,3vh,32px)]">
+      {/*
+        ── Top rail: identity badge + running timecode ───────────────
+        Controls tier (z-30) — deliberately ABOVE the content tier below,
+        not just equal-and-earlier-in-DOM. Equal z-index relying purely on
+        DOM order is exactly what let the full-viewport content wrapper's
+        empty hit-box swallow clicks meant for the mute button here; see
+        the wrapper's own comment below for the actual mechanism.
+      */}
+      <header className="frame-x pointer-events-auto absolute inset-x-0 top-0 z-30 flex items-center justify-between pt-[clamp(18px,3vh,32px)]">
         {/*
           Identity badge — a small manufactured object, not a status label.
           Monochrome throughout; no accent spent here. The mark is the "S"
@@ -163,9 +172,12 @@ export default function Experience() {
 
         <div
           data-anim="chrome"
-          className="legible font-mono text-[0.625rem] uppercase tracking-[0.22em] text-dim"
+          className="pointer-events-auto flex items-center gap-3"
         >
-          <Timecode />
+          <MusicToggle videoRef={videoRef} />
+          <span className="legible font-mono text-[0.625rem] uppercase tracking-[0.22em] text-dim">
+            <Timecode />
+          </span>
         </div>
       </header>
 
@@ -174,11 +186,60 @@ export default function Experience() {
         centre stays empty for the image. On mobile the same zones re-compose
         into a bottom-weighted left-aligned stack — deliberately different,
         not a shrunk desktop.
+
+        Content tier (z-20) — pointer-events-none on this wrapper itself.
+        This div is `absolute inset-0`, so its own box spans the ENTIRE
+        viewport even though its actual content (identity plate,
+        destinations) only occupies small regions near the bottom edge.
+        Left interactive, that empty box was hit-testable everywhere,
+        including over the header's mute button in the top-right — an
+        invisible full-screen box beats a same-or-lower-stacked element
+        underneath it, regardless of what's actually painted at that point.
+        Each section below opts back into pointer-events-auto explicitly,
+        so their own links/controls remain fully clickable; nothing else
+        in this wrapper can ever intercept a click again.
       */}
-      <div className="frame-x absolute inset-0 z-20 flex flex-col justify-end pb-[104px] md:block md:pb-0">
+      <div className="frame-x pointer-events-none absolute inset-0 z-20 flex flex-col justify-end pb-[104px] md:block md:pb-0">
         {/* ── Identity plate ───────────────────────────────────────── */}
-        <section className="md:absolute md:bottom-[148px] md:left-[var(--frame)]">
-          <div className="flex items-center gap-4">
+        <section className="pointer-events-auto relative z-0 self-start md:absolute md:bottom-[148px] md:left-[var(--frame)]">
+          {/*
+            Soft atmospheric diffusion — locally blurs and dims the footage
+            directly behind the WHOLE identity block (avatar through social
+            row) so type stays readable over bright or busy frames, without
+            ever touching the text or avatar themselves. A radial mask
+            feathers it to nothing at the edges — no visible rectangle, no
+            hard boundary, just depth. Sits behind everything else in this
+            section via negative z-index, scoped to this section's own
+            stacking context (the `relative z-0` above) so it can never
+            bleed below the video itself.
+
+            `self-start` on the section (above) matters more than it looks:
+            the parent's mobile layout is `flex flex-col`, whose default
+            `align-items: stretch` was silently forcing this section to the
+            FULL viewport width even though its visible content only used
+            the left portion of it. Since this div's `-inset` and the mask's
+            percentage-based center are both relative to the section's own
+            box, that stretch bug meant the mask's "core" was centered over
+            mostly-empty space, not over the actual name/avatar — the real
+            cause of the atmosphere missing the name. `self-start` makes the
+            section shrink-to-fit its real content on every breakpoint, so
+            the math below is always relative to what's actually there.
+          */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-28 -z-10"
+            style={{
+              backdropFilter: "blur(40px)",
+              WebkitBackdropFilter: "blur(40px)",
+              backgroundColor: "rgba(5,7,10,0.3)",
+              maskImage:
+                "radial-gradient(ellipse 75% 70% at 42% 44%, black 0%, black 18%, transparent 88%)",
+              WebkitMaskImage:
+                "radial-gradient(ellipse 75% 70% at 42% 44%, black 0%, black 18%, transparent 88%)",
+            }}
+          />
+
+          <div className="flex items-start gap-4">
             {/*
               A lens, not a stock avatar: the inset shadow gives the disc
               real depth (a bezel catching light) rather than a flat
@@ -186,20 +247,20 @@ export default function Experience() {
             */}
             <div
               data-anim="identity"
-              className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16),inset_0_2px_18px_rgba(0,0,0,0.55)] md:h-20 md:w-20"
+              className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16),inset_0_2px_18px_rgba(0,0,0,0.55)] md:h-[92px] md:w-[92px]"
             >
               {profile.avatar ? (
                 <Image
                   src={profile.avatar}
                   alt={profile.name}
                   fill
-                  sizes="(min-width: 768px) 80px, 64px"
+                  sizes="(min-width: 768px) 92px, 72px"
                   className="object-cover"
                 />
               ) : (
                 /* Designed fallback — not a broken image. */
                 <div
-                  className="flex h-full w-full items-center justify-center font-display text-xl font-semibold text-fg md:text-2xl"
+                  className="flex h-full w-full items-center justify-center font-display text-2xl font-semibold text-fg md:text-3xl"
                   style={{
                     background:
                       "radial-gradient(120% 120% at 30% 20%, rgba(168,182,198,0.28) 0%, rgba(10,13,17,1) 72%)",
@@ -210,61 +271,67 @@ export default function Experience() {
               )}
             </div>
 
+            {/*
+              One content column: name, handle, bio and the social row all
+              share this single left edge, so everything reads as one
+              aligned block instead of the bio/social appearing shifted
+              left of the name/handle above them.
+            */}
             <div className="min-w-0">
               <h1
                 data-anim="identity"
-                className="legible font-display text-[2.75rem] font-bold leading-[0.92] tracking-[-0.03em] text-fg md:text-[3.75rem]"
+                className="legible font-display text-[2.25rem] font-bold leading-[0.92] tracking-[-0.03em] text-fg md:text-[4.25rem]"
               >
                 {profile.name}
               </h1>
               <p
                 data-anim="identity"
-                className="legible mt-2.5 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-muted"
+                className="legible mt-2.5 font-mono text-[0.75rem] uppercase tracking-[0.2em] text-muted"
               >
                 {profile.handle}
               </p>
+
+              <p
+                data-anim="identity"
+                className="legible mt-4 max-w-[22rem] font-display text-[1.0625rem] leading-relaxed text-muted"
+              >
+                {profile.status}
+              </p>
+
+              {/* ── Social rail: device controls, not list rows ───────── */}
+              <div
+                data-anim="rule"
+                className="mt-5 h-px w-[168px] origin-left bg-hair"
+              />
+              <nav
+                aria-label="Profiles"
+                className="-mx-3.5 mt-1.5 flex items-center"
+              >
+                {channels.map((link) => {
+                  const Icon = channelIcon[link.id];
+                  return (
+                    <a
+                      key={link.id}
+                      href={link.href}
+                      aria-label={link.label}
+                      data-anim="glyph"
+                      className="group pointer-events-auto relative rounded-full p-3.5 text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55"
+                    >
+                      <Icon className="h-6 w-6 transition-transform duration-200 group-hover:-translate-y-[2px] group-focus-visible:-translate-y-[2px]" />
+                      {/* Latent metadata, revealed on hover. No layout shift. */}
+                      <span className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-dim opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                        {link.label}
+                      </span>
+                    </a>
+                  );
+                })}
+              </nav>
             </div>
           </div>
-
-          <p
-            data-anim="identity"
-            className="legible mt-4 max-w-[22rem] font-display text-base leading-relaxed text-muted"
-          >
-            {profile.status}
-          </p>
-
-          {/* ── Social rail: device controls, not list rows ─────────── */}
-          <div
-            data-anim="rule"
-            className="mt-5 h-px w-[168px] origin-left bg-hair"
-          />
-          <nav
-            aria-label="Profiles"
-            className="-mx-3.5 mt-1.5 flex items-center"
-          >
-            {channels.map((link) => {
-              const Icon = channelIcon[link.id];
-              return (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  aria-label={link.label}
-                  data-anim="glyph"
-                  className="group relative rounded-full p-3.5 text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55"
-                >
-                  <Icon className="h-5 w-5 transition-transform duration-200 group-hover:-translate-y-[2px] group-focus-visible:-translate-y-[2px]" />
-                  {/* Latent metadata, revealed on hover. No layout shift. */}
-                  <span className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-dim opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                    {link.label}
-                  </span>
-                </a>
-              );
-            })}
-          </nav>
         </section>
 
         {/* ── Destinations ─────────────────────────────────────────── */}
-        <section className="mt-11 flex flex-col gap-3.5 md:absolute md:bottom-[148px] md:right-[var(--frame)] md:mt-0 md:items-end">
+        <section className="pointer-events-auto mt-11 flex flex-col gap-3.5 md:absolute md:bottom-[148px] md:right-[var(--frame)] md:mt-0 md:items-end">
           {destinations.map((link) => {
             const Icon = destinationIcon[link.id];
             const isProject = link.id === "stellar-echoes";
@@ -273,18 +340,24 @@ export default function Experience() {
               <div key={link.id} data-anim="dest">
                 <a
                   href={link.href}
-                  className={`group -m-2 flex items-center gap-3 rounded-sm p-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55 ${
+                  className={`group pointer-events-auto -m-2 flex items-center rounded-sm p-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55 ${
                     isProject
-                      ? "text-fg hover:text-accent focus-visible:text-accent"
-                      : "text-muted hover:text-fg focus-visible:text-fg"
+                      ? "gap-3.5 text-fg hover:text-accent focus-visible:text-accent"
+                      : "gap-3 text-muted hover:text-coffee-hover hover:shadow-[0_0_22px_-6px_var(--coffee-hover)] focus-visible:text-coffee-hover"
                   }`}
                 >
-                  <Icon className={isProject ? "h-5 w-5" : "h-4 w-4"} />
+                  {/* Both ~30% up from the prior scale; the ratio between
+                      them (and therefore the hierarchy) is unchanged since
+                      both grew by the same factor. Coffee's icon has since
+                      grown a further, more modest step (21px -> 25px). */}
+                  <Icon
+                    className={isProject ? "h-[26px] w-[26px]" : "h-[25px] w-[25px]"}
+                  />
                   <span
                     className={
                       isProject
-                        ? "legible font-mono text-[1.0625rem] font-semibold uppercase tracking-[0.08em]"
-                        : "legible font-mono text-[0.8125rem] uppercase tracking-[0.12em]"
+                        ? "legible font-mono text-[1.375rem] font-semibold uppercase tracking-[0.08em]"
+                        : "legible font-mono text-[1.0625rem] uppercase tracking-[0.12em]"
                     }
                   >
                     {link.label}

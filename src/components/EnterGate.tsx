@@ -2,8 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import ShinyPill from "@/components/originkit/shiny-pill";
+import IsometricButton from "@/components/originkit/keycap-button";
 
 type EnterGateProps = {
+  /**
+   * Fires first, synchronously, inside the click handler — this is the
+   * literal user gesture that starts video + audio. Must happen before
+   * anything else in this function, not after the visual transition.
+   */
+  onActivate: () => void;
   /** Fires partway through the exit — mount the main page underneath. */
   onReveal: () => void;
   /** Fires when the gate's own exit is fully finished — safe to unmount. */
@@ -15,7 +23,11 @@ type EnterGateProps = {
   and audio live on the other side of ENTER, not here. This screen has
   exactly one job: say SUMAN.FX, invite the visitor in, get out of the way.
 */
-export default function EnterGate({ onReveal, onExitComplete }: EnterGateProps) {
+export default function EnterGate({
+  onActivate,
+  onReveal,
+  onExitComplete,
+}: EnterGateProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const activatedRef = useRef(false);
@@ -53,6 +65,20 @@ export default function EnterGate({ onReveal, onExitComplete }: EnterGateProps) 
   function handleActivate() {
     if (activatedRef.current) return;
     activatedRef.current = true;
+
+    // Fading opacity to 0 does NOT disable pointer-events — this fixed,
+    // full-viewport, z-50 root would otherwise keep swallowing every click
+    // on the page (including the main experience's own controls) for the
+    // whole fade-out, invisible but still fully interactive. Turning off
+    // pointer-events the instant the exit begins, rather than waiting for
+    // the animation or the eventual unmount, closes that window entirely.
+    if (rootRef.current) {
+      rootRef.current.style.pointerEvents = "none";
+    }
+
+    // Must be the first thing that happens: this click IS the user gesture
+    // that unlocks audio playback. Everything else can follow after.
+    onActivate();
 
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -113,37 +139,105 @@ export default function EnterGate({ onReveal, onExitComplete }: EnterGateProps) 
         className="relative z-10 flex flex-col items-center"
       >
         {/*
-          The wordmark as a signature: SUMAN carries the weight and tight
-          tracking of the identity; .FX sits smaller, lighter, looser —
-          the same bold/dim, tight/wide contrast the main page's own badge
-          already uses, just given room to be the whole screen instead of
-          a corner mark.
+          The wordmark as a signature — the OriginKit Shiny Pill component
+          (src/components/originkit/shiny-pill.tsx, vendored byte-for-byte,
+          never edited), re-themed entirely through its own props rather
+          than by touching its source. An identity mark, not a link: no
+          `link` prop.
+
+          textColor is `--fg-muted`, not `--fg`: the sweep is a genuine CSS
+          mask-position animation (verified in rendered HTML, keyframes
+          present, correctly formed) — it was never broken. But `--fg`
+          (#E6E8EA) and the white shine (#FFFFFF) are a 1.2:1 luminance
+          ratio with no hue difference — perceptually almost the same
+          color, so the sweep was real but invisible. `--fg-muted`
+          (#A8AEB6) against white is 2.24:1 with real luminance separation
+          — nearly double the OriginKit demo's own white/green ratio — while
+          staying legible at rest (9:1 against --ink, already this
+          project's own AA standard for secondary text elsewhere).
         */}
-        <h1 data-enter className="font-display leading-none text-fg">
-          <span className="text-[2.75rem] font-bold tracking-[-0.02em] sm:text-[3.5rem] md:text-[4.25rem]">
-            SUMAN
-          </span>
-          <span className="text-[1.375rem] font-medium tracking-[0.05em] text-muted sm:text-[1.625rem] md:text-[1.875rem]">
-            .FX
-          </span>
+        <h1 data-enter className="leading-none">
+          <ShinyPill
+            text="SUMAN.FX"
+            textColor="var(--fg-muted)"
+            shineColor="#EE2EFF"
+            speed={3}
+            font={{
+              fontFamily: "var(--font-display)",
+              fontWeight: 700,
+              fontSize: "clamp(2.5rem, 9vw, 4.25rem)",
+              letterSpacing: "-0.02em",
+              lineHeight: "1",
+            }}
+          />
         </h1>
 
         {/*
-          Small precision hardware, not a SaaS button: the same glass
-          material the top-left badge already uses (ink-raised + hairline
-          border + backdrop blur), scaled up for a control that has to
-          carry the whole screen's one interaction instead of a corner mark.
+          The ENTER control — the OriginKit Keycap Button component
+          (src/components/originkit/keycap-button.tsx, vendored byte-for-
+          byte, never edited), re-themed through props only.
+
+          Two integration notes, neither of which required touching the
+          vendored file:
+
+          1. The component has NO onClick prop — only internal
+             onPointerEnter/Leave/Down/Up for its own hover/press glide
+             animation. Its real hit target is a native <button> with no
+             `link` prop given, so a click still fires and bubbles
+             normally; this wrapping div just catches that bubbled click
+             and calls the exact same handleActivate used before. Pointer
+             events (the component's own) and the click event (this
+             wrapper's) are different event types, so neither interferes
+             with the other.
+          2. Its colour props are parsed in JAVASCRIPT (it precomputes
+             gradients/mixes), not read live via CSS — a bare var(--token)
+             string can't be resolved that way and silently falls back to
+             black. Colours below are this project's own token values,
+             passed as literal hex.
+
+          prism.color is this project's own neutral --fg-muted gray rather
+          than the stock saturated purple: the component's glow shifts hue
+          ±40° from whatever base color it's given, and a low-saturation
+          gray makes that shift imperceptible — the built-in "rainbow"
+          effect neutralizes itself without touching the component's logic.
+          focus-within (not a rewrite of the vendored Hit target) restores
+          a visible keyboard-focus ring around the whole assembly.
         */}
-        <button
-          type="button"
+        <div
           data-enter
           onClick={handleActivate}
-          className="group relative mt-9 inline-flex h-12 min-w-[132px] items-center justify-center rounded-md border border-hair bg-ink-raised/45 px-6 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_14px_30px_-18px_rgba(0,0,0,0.8)] backdrop-blur-[10px] transition-all duration-200 hover:-translate-y-px hover:border-white/20 hover:bg-ink-raised/75 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-ink active:translate-y-0 active:scale-[0.97] active:bg-ink-raised/60 md:mt-11"
+          className="mt-16 inline-flex cursor-pointer rounded-[20px] focus-within:outline-none focus-within:ring-1 focus-within:ring-accent/50 focus-within:ring-offset-2 focus-within:ring-offset-ink md:mt-20"
         >
-          <span className="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.28em] text-muted transition-colors duration-200 group-hover:text-fg group-focus-visible:text-fg">
-            Enter
-          </span>
-        </button>
+          <IsometricButton
+            label="ENTER"
+            padding="16px 32px 16px 32px"
+            rounded={20}
+            colors={{
+              fill: "#0A0D11",
+              textColor: "#A8AEB6",
+              hoverTextColor: "#E6E8EA",
+            }}
+            prism={{
+              color: "#A8AEB6",
+              intensity: 60,
+            }}
+            icon={{
+              // addIcon stays false — no icon renders — but the component
+              // always computes --iso-icon regardless, so this closes off
+              // the default purple (#A05CFF) rather than leaving it inert
+              // in the DOM for a later `addIcon` flip to inherit by surprise.
+              color: "#A8AEB6",
+              hoverColor: "#E6E8EA",
+            }}
+            font={{
+              fontFamily: "var(--font-mono)",
+              fontWeight: 600,
+              fontSize: 11,
+              letterSpacing: "0.28em",
+              textTransform: "uppercase",
+            }}
+          />
+        </div>
       </div>
     </div>
   );

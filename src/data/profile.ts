@@ -6,28 +6,63 @@
 export const profile = {
   /** Channel mark, top-left. */
   channel: "SUMAN.FX",
-  name: "suman",
-  handle: "@suman.fx",
-  /** PLACEHOLDER — Suman's line to write. */
-  status: "Building things after midnight.",
-  /** Drop a file at /public/media/avatar.jpg and set the path here. */
-  avatar: null as string | null,
+  name: "Suman Biswas",
+  handle: "@suman_x99",
+  status: "Making things worth finding.",
+  avatar: "/media/hero-photo.jpg" as string | null,
 };
 
 /*
-  Media is declared, not yet supplied. `Scene` renders the video when
-  `backgroundVideo` is set and falls back to the CSS environment otherwise —
-  no redesign needed when the real footage arrives.
+  `Scene` renders the real video when this is set and falls back to the CSS
+  stand-in environment otherwise — swap the file and reset this path, no
+  other code changes needed.
+
+  There is no separate audio path here on purpose: background.mp4 already
+  contains its own muxed audio track. Two independent media elements never
+  share a playback clock, so a video+audio pair drifts a little further out
+  of sync on every loop — see MASTER.md § Media environment. If the footage
+  is ever replaced with a silent file, the fix is to mux the soundtrack into
+  the new file before dropping it in here, not to reintroduce a second
+  element.
 */
 export const media = {
-  /** e.g. "/media/background.mp4" */
-  backgroundVideo: null as string | null,
+  backgroundVideo: "/media/background.mp4" as string | null,
   /** First-paint still, e.g. "/media/poster.jpg" */
   poster: null as string | null,
-  /** Audio is visual-only this pass. The slot exists; the system does not. */
+  /**
+   * Visual-only for now — Transport still reads "no signal" until this is
+   * wired up as part of the future music-UI pass. Do not fabricate values.
+   */
   track: {
     title: null as string | null,
     artist: null as string | null,
+  },
+  /*
+    Video treatment — the ONLY place these knobs live. Tune here, nothing
+    else, to change how the footage reads under the UI.
+  */
+  treatment: {
+    /**
+     * Scale multiplier on the video itself, centered. `object-fit: cover`
+     * already crops to fill the viewport, but a hair of unwanted content
+     * right at the source frame's edge (e.g. a burned-in subtitle at the
+     * bottom) can still peek through right at the crop line. Nudging this
+     * above 1 pushes the whole frame outward from center so that edge is
+     * fully outside the visible area instead of half-cropped. 1 = untouched.
+     */
+    scale: 1.01,
+    /** Flat dark grade over the video, 0–1. */
+    overlayOpacity: 0.35,
+    /** Darkness at the frame edge, 0–1 (edge is this + ~0.23, capped at 1). */
+    vignetteStrength: 0.55,
+    /** CSS filter brightness() multiplier. 1 = untouched. */
+    brightness: 0.9,
+    /** CSS filter contrast() multiplier. 1 = untouched. */
+    contrast: 1.05,
+    /** CSS filter saturate() multiplier. 1 = untouched, <1 = desaturated. */
+    saturation: 0.85,
+    /** Initial volume of the video's own audio track, 0–1. */
+    volume: 0.6,
   },
 };
 

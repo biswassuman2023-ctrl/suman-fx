@@ -1,26 +1,100 @@
 @import "tailwindcss";
 
+/*
+  Tokens are canonical in MASTER.md. Nothing below is invented here.
+  Concept: broadcast chrome over a live image. Cool monochrome base,
+  one warm indicator light.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #05070a;
+  --ink-raised: #0a0d11;
+  /*
+    Text steps are contrast-verified against --ink (WCAG AA, 4.5:1 normal text).
+    The scene's light pools raise local background luminance in places, so these
+    are deliberately conservative rather than sitting on the threshold.
+      --fg        16.4:1
+      --fg-muted   9.0:1
+      --fg-dim     5.3:1
+  */
+  --fg: #e6e8ea;
+  --fg-muted: #a8aeb6;
+  --fg-dim: #7c848e;
+  --accent: #e0a458;
+  --hair: rgba(255, 255, 255, 0.1);
+  --hair-soft: rgba(255, 255, 255, 0.06);
+
+  /* Broadcast title-safe inset. All chrome anchors to this. */
+  --frame: clamp(20px, 4vw, 40px);
+
+  --background: var(--ink);
+  --foreground: var(--fg);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-ink: var(--ink);
+  --color-ink-raised: var(--ink-raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-dim: var(--fg-dim);
+  --color-accent: var(--accent);
+  --color-hair: var(--hair);
+  --color-hair-soft: var(--hair-soft);
+  --font-display: var(--font-space-grotesk);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+  One fixed-mood space, not a themable app — it stays dark regardless of
+  the visitor's OS preference.
+*/
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Title-safe horizontal inset. */
+.frame-x {
+  padding-left: var(--frame);
+  padding-right: var(--frame);
+}
+
+/*
+  Legibility over unpredictable footage luminance. A shadow costs nothing and
+  survives a bright frame; an opaque panel would break the embedding.
+*/
+.legible {
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.6);
+}
+
+/*
+  Frame-wide grain. The primary embedding device: the same grain sits on the
+  footage and on the type, so the eye stops parsing them as two layers.
+*/
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Tabular figures so the timecode never reflows as digits change. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -161,10 +161,10 @@ export default function Experience({ videoRef }: ExperienceProps) {
         */}
         <div
           data-anim="chrome"
-          className="group legible inline-flex items-center gap-2 rounded-md border border-hair bg-ink-raised/50 px-3 py-1.5 backdrop-blur-[2px] transition-colors duration-200 hover:border-white/20 hover:bg-ink-raised/75"
+          className="group legible inline-flex items-center gap-2.5 rounded-md border border-hair bg-ink-raised/50 px-4 py-2 backdrop-blur-[2px] transition-colors duration-200 hover:border-white/20 hover:bg-ink-raised/75"
         >
-          <SumanMark className="h-3 w-3 shrink-0 text-muted transition-colors duration-200 group-hover:text-fg" />
-          <span className="font-mono text-[0.625rem] uppercase tracking-[0.2em]">
+          <SumanMark className="h-4 w-4 shrink-0 text-muted transition-colors duration-200 group-hover:text-fg" />
+          <span className="font-mansfield text-[1.0625rem] uppercase tracking-[0.15em]">
             <span className="font-semibold text-muted">{channelName}</span>
             <span className="text-dim">.{channelExt}</span>
           </span>
@@ -280,7 +280,7 @@ export default function Experience({ videoRef }: ExperienceProps) {
             <div className="min-w-0">
               <h1
                 data-anim="identity"
-                className="legible font-display text-[2.25rem] font-bold leading-[0.92] tracking-[-0.03em] text-fg md:text-[4.25rem]"
+                className="legible font-travax text-[2.25rem] font-normal leading-[0.92] tracking-[-0.03em] text-fg md:text-[4.25rem]"
               >
                 {profile.name}
               </h1>
@@ -293,7 +293,7 @@ export default function Experience({ videoRef }: ExperienceProps) {
 
               <p
                 data-anim="identity"
-                className="legible mt-4 max-w-[22rem] font-display text-[1.0625rem] leading-relaxed text-muted"
+                className="legible mt-4 max-w-[22rem] font-jeanoti text-[1.0625rem] font-bold leading-relaxed text-muted"
               >
                 {profile.status}
               </p>
@@ -317,7 +317,7 @@ export default function Experience({ videoRef }: ExperienceProps) {
                       data-anim="glyph"
                       className="group pointer-events-auto relative rounded-full p-3.5 text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55"
                     >
-                      <Icon className="h-6 w-6 transition-transform duration-200 group-hover:-translate-y-[2px] group-focus-visible:-translate-y-[2px]" />
+                      <Icon className="h-8 w-8 transition-transform duration-200 group-hover:-translate-y-[2px] group-focus-visible:-translate-y-[2px]" />
                       {/* Latent metadata, revealed on hover. No layout shift. */}
                       <span className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-dim opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                         {link.label}

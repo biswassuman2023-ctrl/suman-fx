@@ -50,6 +50,12 @@
   --color-hair-soft: var(--hair-soft);
   --font-display: var(--font-bricolage);
   --font-mono: var(--font-geist-mono);
+  /* Local face, scoped to the "Suman Biswas" name only — see layout.tsx. */
+  --font-travax: var(--font-travax-raw);
+  /* Local face, scoped to the top-left SUMAN.FX badge only — see layout.tsx. */
+  --font-mansfield: var(--font-mansfield-raw);
+  /* Local face, scoped to the bio line only — see layout.tsx. */
+  --font-jeanoti: var(--font-jeanoti-raw);
 }
 
 /*

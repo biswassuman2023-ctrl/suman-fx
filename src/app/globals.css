@@ -89,6 +89,29 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+  Pre-animation state for entrance-timeline elements, set in CSS rather than
+  left to GSAP's first inline style. Without this, React StrictMode's
+  dev-only double-invoke of effects (mount -> cleanup -> mount) causes
+  gsap.context().revert() to strip the inline opacity mid-cleanup, and with
+  no CSS default these elements snap to their cascade default (fully
+  visible) for a frame before the second effect run fades them in again —
+  the visible "fade, flash, fade again" on entry. Scoped to the exact
+  entrance selectors, not a blanket [data-anim], because Transport's
+  data-anim="progress" fill is never targeted by the timeline and would
+  otherwise be stuck invisible forever.
+*/
+[data-anim="chrome"],
+[data-anim="identity"],
+[data-anim="glyph"],
+[data-anim="dest"],
+[data-anim="transport"],
+[data-anim="rule"],
+[data-anim="track"],
+[data-enter] {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

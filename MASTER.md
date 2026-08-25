@@ -85,7 +85,7 @@ Two faces, strict non-overlapping roles. No third face.
 
 | Role | Family | Usage |
 | --- | --- | --- |
-| Identity | **Space Grotesk** | name, status line — the human |
+| Identity | **Bricolage Grotesque** | name, status line — the human |
 | Interface | **Geist Mono** | every label, timecode, handle, readout — the device |
 
 The system lives at the **small end of the scale**. Only the name exceeds 1rem.
@@ -179,6 +179,57 @@ parallax, particles, cursor trails, chromatic aberration, audio-reactivity (defe
 
 Every interactive element implements: **default, hover, focus-visible, active**.
 Focus rings are never removed — they use `--accent` at reduced opacity.
+
+---
+
+## Enter Sequence
+
+A scoped addition, not a replacement of anything above. `EnterGate` is the
+threshold rendered before `Experience` first mounts (`EntryExperience` →
+`EnterGate` → `Experience`). Unlike the main page, it has no environment: no
+video stand-in, no drift, no motion in the frame itself. The video and audio
+live on the other side of ENTER, not on this screen.
+
+**Visual thesis:** a small, dead-centre typographic mark — SUMAN.FX above a
+single ENTER control — on an almost-still dark field, with large,
+deliberate negative space around it. A threshold, not a landing screen.
+
+**Interaction thesis:** the ENTER control is a small piece of glass
+hardware — `bg-ink-raised` + hairline border + backdrop blur, the same
+material the top-left badge already uses elsewhere in this system, scaled
+up. Resting is quiet; hover brightens the surface and border and lifts the
+control 1px; active compresses it (scale 0.97) back to neutral. A 100ms
+scale-down on activation, then the mark and control step back together
+(300ms) before the field itself fades (550ms, `power2.inOut`).
+
+**Typography:** no separate register this time — `EnterGate` reuses the
+same two faces as `Experience` (Bricolage Grotesque for the wordmark, Geist
+Mono for the control), because this screen is a quiet prelude to the site's
+identity, not a different production. The wordmark carries its own internal
+contrast: `SUMAN` bold and tight-tracked, `.FX` smaller, lighter, and looser
+— the same bold/dim, tight/wide relationship the main page's own top-left
+badge already uses, scaled up to be the whole screen instead of a corner
+mark.
+
+**Content is deliberately minimal:** SUMAN.FX and ENTER. No tagline, no
+status copy, no invented descriptor. Nothing else earns a place on this
+screen.
+
+**Transition sequence:** content commits (fade + slight rise-back, 300ms) →
+field recedes (550ms, `power2.inOut`) → `Experience` mounts underneath
+during the last ~35% of the recede, so its own untouched entrance timeline
+begins while the gate is still finishing its exit — the overlap is what
+removes the seam, not a hard cut. Total gate-side choreography lands
+~0.85–1.1s. Reduced motion collapses this to one 350ms opacity fade with no
+choreography, then an instant, fully-settled `Experience` (which already
+sets its own final state instantly under reduced motion, unmodified).
+
+**Accent budget:** the gate spends none. Same rule as the main page.
+
+**No badge, no timecode on this screen.** The main page's top-left identity
+badge is deliberately not reused here — the centred wordmark IS this
+screen's identity treatment, and repeating the badge would duplicate it
+rather than support it.
 
 ---
 

@@ -9,6 +9,9 @@ import "./globals.css";
   neutral SaaS sans or a borrowed editorial serif — it has character at
   large sizes without tipping into display/novelty territory.
   Geist Mono is the device — every label, handle, timecode and readout.
+
+  The enter screen (EnterGate) uses these same two faces — no separate
+  register. It is a quiet prelude to this identity, not another production.
 */
 const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",

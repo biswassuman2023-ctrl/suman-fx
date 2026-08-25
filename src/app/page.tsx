@@ -1,5 +1,5 @@
-import Experience from "@/components/Experience";
+import EntryExperience from "@/components/EntryExperience";
 
 export default function Home() {
-  return <Experience />;
+  return <EntryExperience />;
 }

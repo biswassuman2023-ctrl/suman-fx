@@ -35,7 +35,7 @@ export default function MusicToggle({ videoRef }: MusicToggleProps) {
       onClick={toggle}
       aria-label={muted ? "Unmute music" : "Mute music"}
       aria-pressed={muted}
-      className="group pointer-events-auto relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-white/20 bg-ink-raised/55 text-muted shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1),0_10px_24px_-12px_rgba(0,0,0,0.75)] backdrop-blur-[10px] transition-all duration-200 hover:-translate-y-px hover:scale-[1.03] hover:border-white/35 hover:bg-ink-raised/75 hover:text-fg hover:shadow-[0_0_26px_-4px_rgba(230,232,234,0.32),inset_0_1px_0_0_rgba(255,255,255,0.14)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-ink active:scale-[0.95]"
+      className="group pointer-events-auto relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-white/20 bg-ink-raised/55 text-muted shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1),0_10px_24px_-12px_rgba(0,0,0,0.75)] backdrop-blur-[10px] transition-all duration-200 hover:-translate-y-px hover:scale-[1.03] hover:border-white/35 hover:bg-ink-raised/75 hover:text-fg hover:shadow-[0_0_26px_-4px_rgba(230,232,234,0.32),inset_0_1px_0_0_rgba(255,255,255,0.14)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-ink active:scale-[0.95] sm:h-12 sm:w-12"
     >
       <SpeakerIcon muted={muted} className="h-6 w-6" />
     </button>

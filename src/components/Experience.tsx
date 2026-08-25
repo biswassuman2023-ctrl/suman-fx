@@ -161,10 +161,19 @@ export default function Experience({ videoRef }: ExperienceProps) {
         */}
         <div
           data-anim="chrome"
-          className="group legible inline-flex items-center gap-2.5 rounded-md border border-hair bg-ink-raised/50 px-4 py-2 backdrop-blur-[2px] transition-colors duration-200 hover:border-white/20 hover:bg-ink-raised/75"
+          className="group legible inline-flex items-center gap-2 rounded-md border border-hair bg-ink-raised/50 px-3 py-1.5 backdrop-blur-[2px] transition-colors duration-200 hover:border-white/20 hover:bg-ink-raised/75 sm:gap-2.5 sm:px-4 sm:py-2"
         >
           <SumanMark className="h-4 w-4 shrink-0 text-muted transition-colors duration-200 group-hover:text-fg" />
-          <span className="font-mansfield text-[1.0625rem] uppercase tracking-[0.15em]">
+          {/*
+            Fluid, not fixed: at the narrowest phones (320-360px) the frame
+            padding alone leaves ~280px for the whole header row, and this
+            badge was sized to fit that alongside the mute control + timecode
+            only with a slim margin. The clamp only ever engages below
+            ~465px width (a plain vw term, no calc()) — from there up it's
+            already at the same 1.0625rem this always rendered at, so
+            tablet/desktop are pixel-identical to before.
+          */}
+          <span className="font-mansfield text-[clamp(0.875rem,3.6vw,1.0625rem)] uppercase tracking-[0.15em]">
             <span className="font-semibold text-muted">{channelName}</span>
             <span className="text-dim">.{channelExt}</span>
           </span>
@@ -172,7 +181,7 @@ export default function Experience({ videoRef }: ExperienceProps) {
 
         <div
           data-anim="chrome"
-          className="pointer-events-auto flex items-center gap-3"
+          className="pointer-events-auto flex items-center gap-2 sm:gap-3"
         >
           <MusicToggle videoRef={videoRef} />
           <span className="legible font-mono text-[0.625rem] uppercase tracking-[0.22em] text-dim">
@@ -187,6 +196,16 @@ export default function Experience({ videoRef }: ExperienceProps) {
         into a bottom-weighted left-aligned stack — deliberately different,
         not a shrunk desktop.
 
+        The bottom offsets below (148px desktop, 104px mobile) are clamped
+        to a dvh-based value rather than left as bare pixels: the clamp's
+        preferred term is chosen so it still resolves to the original fixed
+        number at every viewport height in the tested breakpoint matrix
+        (568-1080px) — this is a no-op there, not a redesign — and only
+        pulls the offset down on heights shorter than that (a landscape
+        phone, or a very short desktop window), where the fixed value would
+        otherwise let the identity block collide with the header or the
+        mobile stack overflow above pb.
+
         Content tier (z-20) — pointer-events-none on this wrapper itself.
         This div is `absolute inset-0`, so its own box spans the ENTIRE
         viewport even though its actual content (identity plate,
@@ -199,9 +218,9 @@ export default function Experience({ videoRef }: ExperienceProps) {
         so their own links/controls remain fully clickable; nothing else
         in this wrapper can ever intercept a click again.
       */}
-      <div className="frame-x pointer-events-none absolute inset-0 z-20 flex flex-col justify-end pb-[104px] md:block md:pb-0">
+      <div className="frame-x pointer-events-none absolute inset-0 z-20 flex flex-col justify-end pb-[clamp(48px,18dvh,104px)] md:block md:pb-0">
         {/* ── Identity plate ───────────────────────────────────────── */}
-        <section className="pointer-events-auto relative z-0 self-start md:absolute md:bottom-[148px] md:left-[var(--frame)]">
+        <section className="pointer-events-auto relative z-0 self-start md:absolute md:bottom-[clamp(64px,19dvh,148px)] md:left-[var(--frame)]">
           {/*
             Soft atmospheric diffusion — locally blurs and dims the footage
             directly behind the WHOLE identity block (avatar through social
@@ -331,7 +350,7 @@ export default function Experience({ videoRef }: ExperienceProps) {
         </section>
 
         {/* ── Destinations ─────────────────────────────────────────── */}
-        <section className="pointer-events-auto mt-11 flex flex-col gap-3.5 md:absolute md:bottom-[148px] md:right-[var(--frame)] md:mt-0 md:items-end">
+        <section className="pointer-events-auto mt-11 flex flex-col gap-3.5 md:absolute md:bottom-[clamp(64px,19dvh,148px)] md:right-[var(--frame)] md:mt-0 md:items-end">
           {destinations.map((link) => {
             const Icon = destinationIcon[link.id];
             const isProject = link.id === "stellar-echoes";

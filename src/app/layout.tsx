@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 /*
   Two faces, strict non-overlapping roles (MASTER.md):
-  Space Grotesk is the human — the name and the status line.
+  Bricolage Grotesque is the human — the name and the status line. A
+  grotesque with crafted, slightly irregular letterforms rather than a
+  neutral SaaS sans or a borrowed editorial serif — it has character at
+  large sizes without tipping into display/novelty territory.
   Geist Mono is the device — every label, handle, timecode and readout.
 */
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  weight: ["400", "500"],
 });
 
 const geistMono = Geist_Mono({
@@ -31,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="h-full">{children}</body>
     </html>

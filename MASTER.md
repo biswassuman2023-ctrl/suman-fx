@@ -66,10 +66,12 @@ Monochrome cool base, one warm indicator.
 | `--hair` | `rgba(255,255,255,0.10)` | hairlines, zone edges |
 | `--hair-soft` | `rgba(255,255,255,0.06)` | secondary hairlines |
 
-**Accent budget — exactly three uses. Nothing else may consume it.**
-1. The live dot in the channel mark
-2. The transport progress fill
-3. Hover state of the primary project (Stellar Echoes)
+**Accent budget — exactly two uses. Nothing else may consume it.**
+1. The transport progress fill
+2. Hover state of the primary project (Stellar Echoes)
+
+The identity badge (top-left) is deliberately monochrome — a manufactured
+interface object, not a status light. It spent no accent budget.
 
 **Contrast strategy:** background luminance is unpredictable once real footage
 lands. Legibility is solved with *local scrims + text-shadow*, never with an

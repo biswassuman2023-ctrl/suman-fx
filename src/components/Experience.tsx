@@ -13,7 +13,9 @@ import {
   GitHubIcon,
   GmailIcon,
   InstagramIcon,
+  LinkedInIcon,
   StellarIcon,
+  SumanMark,
 } from "@/components/icons";
 
 const channelIcon = {
@@ -21,6 +23,7 @@ const channelIcon = {
   instagram: InstagramIcon,
   gmail: GmailIcon,
   discord: DiscordIcon,
+  linkedin: LinkedInIcon,
 } as const;
 
 const destinationIcon = {
@@ -30,6 +33,7 @@ const destinationIcon = {
 
 export default function Experience() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const [channelName, channelExt] = profile.channel.split(".");
 
   useEffect(() => {
     const root = rootRef.current;
@@ -56,7 +60,6 @@ export default function Experience() {
           const transport = pick("[data-anim='transport']");
           const rule = pick("[data-anim='rule']");
           const track = pick("[data-anim='track']");
-          const tally = pick("[data-anim='tally']");
 
           const all = [
             ...chrome,
@@ -69,18 +72,8 @@ export default function Experience() {
           if (reduced) {
             gsap.set(all, { opacity: 1, y: 0, clearProps: "transform" });
             gsap.set([...rule, ...track], { opacity: 1, scaleX: 1 });
-            gsap.set(tally, { opacity: 1 });
             return;
           }
-
-          // The channel is on: a slow breath, never a blink.
-          const pulse = gsap.to(tally, {
-            opacity: 0.32,
-            duration: 1.9,
-            ease: "sine.inOut",
-            repeat: -1,
-            yoyo: true,
-          });
 
           // One narrative, not scattered fades:
           // chrome wakes -> identity -> controls -> destinations -> transport draws.
@@ -134,7 +127,6 @@ export default function Experience() {
 
           return () => {
             tl.kill();
-            pulse.kill();
           };
         },
       );
@@ -150,29 +142,23 @@ export default function Experience() {
     >
       <Scene />
 
-      {/* ── Top rail: channel mark + running timecode ───────────────── */}
+      {/* ── Top rail: identity badge + running timecode ─────────────── */}
       <header className="frame-x absolute inset-x-0 top-0 z-20 flex items-center justify-between pt-[clamp(18px,3vh,32px)]">
+        {/*
+          Identity badge — a small manufactured object, not a status label.
+          Monochrome throughout; no accent spent here. The mark is the "S"
+          monogram (SumanMark), distinct from Stellar Echoes' star so the
+          two authored marks keep separate meanings.
+        */}
         <div
           data-anim="chrome"
-          className="legible flex items-center gap-2.5 font-mono text-[0.625rem] uppercase tracking-[0.22em] text-muted"
+          className="group legible inline-flex items-center gap-2 rounded-md border border-hair bg-ink-raised/50 px-3 py-1.5 backdrop-blur-[2px] transition-colors duration-200 hover:border-white/20 hover:bg-ink-raised/75"
         >
-          {/*
-            Accent use 1 of 3 — the tally light. It breathes rather than
-            pings: a channel that is simply on, not a notification asking
-            for attention.
-          */}
-          <span className="relative flex h-1.5 w-1.5 shrink-0">
-            <span
-              aria-hidden
-              className="absolute -inset-1 rounded-full bg-accent/25 blur-[3px]"
-            />
-            <span
-              data-anim="tally"
-              aria-hidden
-              className="relative h-1.5 w-1.5 rounded-full bg-accent"
-            />
+          <SumanMark className="h-3 w-3 shrink-0 text-muted transition-colors duration-200 group-hover:text-fg" />
+          <span className="font-mono text-[0.625rem] uppercase tracking-[0.2em]">
+            <span className="font-semibold text-muted">{channelName}</span>
+            <span className="text-dim">.{channelExt}</span>
           </span>
-          {profile.channel}
         </div>
 
         <div
@@ -191,30 +177,35 @@ export default function Experience() {
       */}
       <div className="frame-x absolute inset-0 z-20 flex flex-col justify-end pb-[104px] md:block md:pb-0">
         {/* ── Identity plate ───────────────────────────────────────── */}
-        <section className="md:absolute md:bottom-[124px] md:left-[var(--frame)]">
-          <div className="flex items-center gap-3.5">
+        <section className="md:absolute md:bottom-[148px] md:left-[var(--frame)]">
+          <div className="flex items-center gap-4">
+            {/*
+              A lens, not a stock avatar: the inset shadow gives the disc
+              real depth (a bezel catching light) rather than a flat
+              clipped circle, so it reads as part of the apparatus.
+            */}
             <div
               data-anim="identity"
-              className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full ring-1 ring-hair"
+              className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16),inset_0_2px_18px_rgba(0,0,0,0.55)] md:h-20 md:w-20"
             >
               {profile.avatar ? (
                 <Image
                   src={profile.avatar}
                   alt={profile.name}
                   fill
-                  sizes="56px"
+                  sizes="(min-width: 768px) 80px, 64px"
                   className="object-cover"
                 />
               ) : (
                 /* Designed fallback — not a broken image. */
                 <div
-                  className="flex h-full w-full items-center justify-center bg-ink-raised font-mono text-[0.7rem] uppercase tracking-[0.1em] text-dim"
+                  className="flex h-full w-full items-center justify-center font-display text-xl font-semibold text-fg md:text-2xl"
                   style={{
                     background:
-                      "radial-gradient(120% 120% at 30% 20%, rgba(148,160,175,0.16) 0%, rgba(10,13,17,1) 70%)",
+                      "radial-gradient(120% 120% at 30% 20%, rgba(168,182,198,0.28) 0%, rgba(10,13,17,1) 72%)",
                   }}
                 >
-                  {profile.name.slice(0, 1)}
+                  {profile.name.slice(0, 1).toUpperCase()}
                 </div>
               )}
             </div>
@@ -222,13 +213,13 @@ export default function Experience() {
             <div className="min-w-0">
               <h1
                 data-anim="identity"
-                className="legible font-display text-[1.75rem] font-medium leading-none tracking-[-0.02em] text-fg md:text-[2rem]"
+                className="legible font-display text-[2.75rem] font-bold leading-[0.92] tracking-[-0.03em] text-fg md:text-[3.75rem]"
               >
                 {profile.name}
               </h1>
               <p
                 data-anim="identity"
-                className="legible mt-2 font-mono text-[0.625rem] uppercase tracking-[0.2em] text-dim"
+                className="legible mt-2.5 font-mono text-[0.6875rem] uppercase tracking-[0.2em] text-muted"
               >
                 {profile.handle}
               </p>
@@ -237,7 +228,7 @@ export default function Experience() {
 
           <p
             data-anim="identity"
-            className="legible mt-4 max-w-[22rem] font-display text-[0.875rem] leading-relaxed text-muted"
+            className="legible mt-4 max-w-[22rem] font-display text-base leading-relaxed text-muted"
           >
             {profile.status}
           </p>
@@ -249,7 +240,7 @@ export default function Experience() {
           />
           <nav
             aria-label="Profiles"
-            className="-mx-3.5 mt-1 flex items-center"
+            className="-mx-3.5 mt-1.5 flex items-center"
           >
             {channels.map((link) => {
               const Icon = channelIcon[link.id];
@@ -259,9 +250,9 @@ export default function Experience() {
                   href={link.href}
                   aria-label={link.label}
                   data-anim="glyph"
-                  className="group relative rounded-full p-3.5 text-dim transition-colors duration-200 hover:text-fg focus-visible:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55"
+                  className="group relative rounded-full p-3.5 text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55"
                 >
-                  <Icon className="h-[17px] w-[17px] transition-transform duration-200 group-hover:-translate-y-[2px] group-focus-visible:-translate-y-[2px]" />
+                  <Icon className="h-5 w-5 transition-transform duration-200 group-hover:-translate-y-[2px] group-focus-visible:-translate-y-[2px]" />
                   {/* Latent metadata, revealed on hover. No layout shift. */}
                   <span className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 whitespace-nowrap font-mono text-[0.5625rem] uppercase tracking-[0.18em] text-dim opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
                     {link.label}
@@ -273,36 +264,27 @@ export default function Experience() {
         </section>
 
         {/* ── Destinations ─────────────────────────────────────────── */}
-        <section className="mt-11 flex flex-col gap-3 md:absolute md:bottom-[124px] md:right-[var(--frame)] md:mt-0 md:items-end">
+        <section className="mt-11 flex flex-col gap-3.5 md:absolute md:bottom-[148px] md:right-[var(--frame)] md:mt-0 md:items-end">
           {destinations.map((link) => {
             const Icon = destinationIcon[link.id];
             const isProject = link.id === "stellar-echoes";
 
             return (
               <div key={link.id} data-anim="dest">
-                {isProject && (
-                  <p className="legible mb-2 font-mono text-[0.5625rem] uppercase tracking-[0.26em] text-dim md:text-right">
-                    Project
-                  </p>
-                )}
                 <a
                   href={link.href}
-                  className={`group -m-2 flex items-center gap-2.5 rounded-sm p-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55 ${
+                  className={`group -m-2 flex items-center gap-3 rounded-sm p-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55 ${
                     isProject
                       ? "text-fg hover:text-accent focus-visible:text-accent"
-                      : "text-dim hover:text-muted focus-visible:text-muted"
+                      : "text-muted hover:text-fg focus-visible:text-fg"
                   }`}
                 >
-                  <Icon
-                    className={
-                      isProject ? "h-3.5 w-3.5" : "h-3 w-3 opacity-80"
-                    }
-                  />
+                  <Icon className={isProject ? "h-5 w-5" : "h-4 w-4"} />
                   <span
                     className={
                       isProject
-                        ? "legible font-mono text-[0.75rem] font-medium uppercase tracking-[0.16em]"
-                        : "legible font-mono text-[0.625rem] uppercase tracking-[0.16em]"
+                        ? "legible font-mono text-[1.0625rem] font-semibold uppercase tracking-[0.08em]"
+                        : "legible font-mono text-[0.8125rem] uppercase tracking-[0.12em]"
                     }
                   >
                     {link.label}

@@ -31,7 +31,12 @@ export const media = {
   },
 };
 
-export type ChannelId = "github" | "instagram" | "gmail" | "discord";
+export type ChannelId =
+  | "github"
+  | "instagram"
+  | "gmail"
+  | "discord"
+  | "linkedin";
 export type DestinationId = "stellar-echoes" | "coffee";
 
 export type LinkItem<T extends string> = {
@@ -46,6 +51,7 @@ export const channels: LinkItem<ChannelId>[] = [
   { id: "instagram", label: "Instagram", href: "#" },
   { id: "gmail", label: "Gmail", href: "#" },
   { id: "discord", label: "Discord", href: "#" },
+  { id: "linkedin", label: "LinkedIn", href: "#" },
 ];
 
 /** Things I made, and the thing that supports the making. */

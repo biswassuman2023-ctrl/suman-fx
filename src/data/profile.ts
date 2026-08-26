@@ -82,15 +82,15 @@ export type LinkItem<T extends string> = {
 
 /** Places to find me — rendered as device controls, not list rows. */
 export const channels: LinkItem<ChannelId>[] = [
-  { id: "github", label: "GitHub", href: "#" },
-  { id: "instagram", label: "Instagram", href: "#" },
-  { id: "gmail", label: "Gmail", href: "#" },
-  { id: "discord", label: "Discord", href: "#" },
-  { id: "linkedin", label: "LinkedIn", href: "#" },
+  { id: "github", label: "GitHub", href: "https://github.com/biswassuman2023-ctrl" },
+  { id: "instagram", label: "Instagram", href: "https://www.instagram.com/suman_x99/" },
+  { id: "gmail", label: "Gmail", href: "mailto:biswassuman202675@gmail.com" },
+  { id: "discord", label: "Discord", href: "https://discord.gg/px3DZf5ss" },
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/suman-biswas-5a20963b7/" },
 ];
 
 /** Things I made, and the thing that supports the making. */
 export const destinations: LinkItem<DestinationId>[] = [
-  { id: "stellar-echoes", label: "Stellar Echoes", href: "#" },
-  { id: "coffee", label: "Buy me a coffee", href: "#" },
+  { id: "stellar-echoes", label: "Stellar Echoes", href: "https://stellar-echoes-main.onrender.com/" },
+  { id: "coffee", label: "Buy me a coffee", href: "https://buymeacoffee.com/sumanbiswas" },
 ];

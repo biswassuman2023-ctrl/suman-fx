@@ -31,6 +31,14 @@ const destinationIcon = {
   coffee: CoffeeIcon,
 } as const;
 
+/*
+  Real hrefs landed in profile.ts (github/instagram/discord/linkedin,
+  Stellar Echoes, the coffee link) alongside one mailto: (Gmail) — a
+  mailto link isn't a browser navigation, so target="_blank" doesn't apply
+  to it the way it does to the rest.
+*/
+const isExternalHref = (href: string) => href.startsWith("http");
+
 type ExperienceProps = {
   videoRef: RefObject<HTMLVideoElement | null>;
 };
@@ -334,6 +342,8 @@ export default function Experience({ videoRef }: ExperienceProps) {
                       href={link.href}
                       aria-label={link.label}
                       data-anim="glyph"
+                      target={isExternalHref(link.href) ? "_blank" : undefined}
+                      rel={isExternalHref(link.href) ? "noopener noreferrer" : undefined}
                       className="group pointer-events-auto relative rounded-full p-3.5 text-muted transition-colors duration-200 hover:text-fg focus-visible:text-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55"
                     >
                       <Icon className="h-8 w-8 transition-transform duration-200 group-hover:-translate-y-[2px] group-focus-visible:-translate-y-[2px]" />
@@ -359,6 +369,8 @@ export default function Experience({ videoRef }: ExperienceProps) {
               <div key={link.id} data-anim="dest">
                 <a
                   href={link.href}
+                  target={isExternalHref(link.href) ? "_blank" : undefined}
+                  rel={isExternalHref(link.href) ? "noopener noreferrer" : undefined}
                   className={`group pointer-events-auto -m-2 flex items-center rounded-sm p-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/55 ${
                     isProject
                       ? "gap-3.5 text-fg hover:text-accent focus-visible:text-accent"

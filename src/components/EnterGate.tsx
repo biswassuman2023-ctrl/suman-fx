@@ -210,7 +210,7 @@ export default function EnterGate({
         >
           <IsometricButton
             label="ENTER"
-            padding="16px 32px 16px 32px"
+            padding="19px 38px 19px 38px"
             rounded={20}
             colors={{
               fill: "#0A0D11",
@@ -232,7 +232,7 @@ export default function EnterGate({
             font={{
               fontFamily: "var(--font-mono)",
               fontWeight: 600,
-              fontSize: 11,
+              fontSize: 12,
               letterSpacing: "0.28em",
               textTransform: "uppercase",
             }}

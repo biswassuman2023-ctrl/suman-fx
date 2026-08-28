@@ -165,7 +165,7 @@ export default function EnterGate({
             font={{
               fontFamily: "var(--font-display)",
               fontWeight: 700,
-              fontSize: "clamp(2.5rem, 9vw, 4.25rem)",
+              fontSize: "clamp(2.75rem, 9.5vw, 4.75rem)",
               letterSpacing: "-0.02em",
               lineHeight: "1",
             }}

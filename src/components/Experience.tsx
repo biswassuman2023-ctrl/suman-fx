@@ -169,9 +169,9 @@ export default function Experience({ videoRef }: ExperienceProps) {
         */}
         <div
           data-anim="chrome"
-          className="group legible inline-flex items-center gap-2 rounded-md border border-hair bg-ink-raised/50 px-3 py-1.5 backdrop-blur-[2px] transition-colors duration-200 hover:border-white/20 hover:bg-ink-raised/75 sm:gap-2.5 sm:px-4 sm:py-2"
+          className="group legible inline-flex items-center gap-2.5 rounded-md border border-hair bg-ink-raised/50 px-3.5 py-2 backdrop-blur-[2px] transition-colors duration-200 hover:border-white/20 hover:bg-ink-raised/75 sm:gap-3 sm:px-[18px] sm:py-2.5"
         >
-          <SumanMark className="h-4 w-4 shrink-0 text-muted transition-colors duration-200 group-hover:text-fg" />
+          <SumanMark className="h-[18px] w-[18px] shrink-0 text-muted transition-colors duration-200 group-hover:text-fg" />
           {/*
             Fluid, not fixed: at the narrowest phones (320-360px) the frame
             padding alone leaves ~280px for the whole header row, and this
@@ -181,7 +181,7 @@ export default function Experience({ videoRef }: ExperienceProps) {
             already at the same 1.0625rem this always rendered at, so
             tablet/desktop are pixel-identical to before.
           */}
-          <span className="font-mansfield text-[clamp(0.875rem,3.6vw,1.0625rem)] uppercase tracking-[0.15em]">
+          <span className="font-mansfield text-[clamp(0.9375rem,3.8vw,1.1875rem)] uppercase tracking-[0.15em]">
             <span className="font-semibold text-muted">{channelName}</span>
             <span className="text-dim">.{channelExt}</span>
           </span>

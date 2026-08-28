@@ -286,9 +286,11 @@ treatment its grain layer already had, for the same reason.
 ## Media environment
 
 Real video with muxed audio is live — **one media element, one playback
-clock.** `background.mp4` already contains its own audio track (confirmed
-by inspecting the file's box structure directly: a `soun`/`mp4a` track
-alongside the `vide`/`avc1` one), so there is deliberately no separate
+clock.** `background 2.mp4` (the active file as of this pass — swapped in
+from the original `background.mp4`, still sitting alongside it unused)
+already contains its own audio track (confirmed by inspecting the file's
+box structure directly: a `soun`/`mp4a` track alongside the `vide`/`avc1`
+one), so there is deliberately no separate
 `<audio>` element anywhere in this system. An earlier version of this
 implementation played `audio.mp3` as a second, independent element
 alongside the muted video — two `HTMLMediaElement`s never share a decode
@@ -306,7 +308,7 @@ issued after a later React remount is not reliably honored by browsers.
 nothing about either approved composition looks different.
 
 **Files:**
-- `src/data/profile.ts` — `media.backgroundVideo` (`/media/background.mp4`,
+- `src/data/profile.ts` — `media.backgroundVideo` (`/media/background%202.mp4`,
   the single authoritative source) and `media.treatment` (the only place
   overlay opacity, vignette strength, brightness, contrast, saturation and
   initial volume live — tune there, nowhere else). No `audioTrack` field —

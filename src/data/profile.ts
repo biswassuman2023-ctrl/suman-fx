@@ -26,7 +26,7 @@ export const profile = {
   element.
 */
 export const media = {
-  backgroundVideo: "/media/background.mp4" as string | null,
+  backgroundVideo: "/media/background%202.mp4" as string | null,
   /** First-paint still, e.g. "/media/poster.jpg" */
   poster: null as string | null,
   /**

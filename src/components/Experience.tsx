@@ -181,9 +181,24 @@ export default function Experience({ videoRef }: ExperienceProps) {
             already at the same 1.0625rem this always rendered at, so
             tablet/desktop are pixel-identical to before.
           */}
-          <span className="font-mansfield text-[clamp(0.9375rem,3.8vw,1.1875rem)] uppercase tracking-[0.15em]">
-            <span className="font-semibold text-muted">{channelName}</span>
-            <span className="text-dim">.{channelExt}</span>
+          <span className="relative inline-block whitespace-nowrap font-mansfield text-[clamp(0.9375rem,3.8vw,1.1875rem)] uppercase tracking-[0.15em]">
+            <span className="transition-opacity duration-300 group-hover:opacity-0">
+              <span className="font-semibold text-muted">{channelName}</span>
+              <span className="text-dim">.{channelExt}</span>
+            </span>
+            {/*
+              Hover-only echo of the entrance shine (EnterGate's ShinyPill,
+              same magenta) rather than a new arbitrary hue -- the wordmark
+              stays monochrome at rest per the badge's design, and only
+              borrows color at the one moment a visitor is already paying
+              it attention.
+            */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 bg-[linear-gradient(90deg,var(--accent),#EE2EFF)] bg-clip-text font-semibold text-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+            >
+              {channelName}.{channelExt}
+            </span>
           </span>
         </div>
 
